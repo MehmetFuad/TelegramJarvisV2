@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg-0: #05070f;
+    --bg-1: #0a0e22;
+    --bg-2: #150c2e;
+    --ink: #eaeefb;
+    --muted: #9aa6c3;
+    --glass: rgba(255, 255, 255, .06);
+    --line: rgba(255, 255, 255, .13);
+    --line-strong: rgba(255, 255, 255, .22);
+    --lav: #a78bfa;
+    --sky: #7dd3fc;
+    --mint: #6ee7b7;
+    --rose: #f9a8d4;
+    --radius: 14px;
+    --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    background:
+      radial-gradient(1200px 700px at 8% -10%, rgba(124, 58, 237, .28), transparent 60%),
+      radial-gradient(900px 600px at 95% 0%, rgba(56, 189, 248, .20), transparent 60%),
+      radial-gradient(800px 600px at 50% 115%, rgba(236, 72, 153, .16), transparent 60%),
+      linear-gradient(160deg, var(--bg-0) 0%, var(--bg-1) 45%, var(--bg-2) 100%);
+    background-attachment: fixed;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    height: 100vh;
+    padding: 16px;
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .06), transparent 55%);
+    mix-blend-mode: soft-light;
+  }
+  .aurora {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: .5;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .aurora.a { width: 520px; height: 520px; left: -160px; top: -180px;
+    background: radial-gradient(circle, rgba(167, 139, 250, .55), transparent 65%);
+    animation: drift1 18s ease-in-out infinite alternate; }
+  .aurora.b { width: 560px; height: 560px; right: -200px; top: -120px;
+    background: radial-gradient(circle, rgba(125, 211, 252, .40), transparent 65%);
+    animation: drift2 22s ease-in-out infinite alternate; }
+  .aurora.c { width: 600px; height: 600px; left: 30%; bottom: -320px;
+    background: radial-gradient(circle, rgba(244, 114, 182, .30), transparent 65%);
+    animation: drift3 26s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate3d(60px, 40px, 0) scale(1.08); } }
+  @keyframes drift2 { to { transform: translate3d(-50px, 60px, 0) scale(1.05); } }
+  @keyframes drift3 { to { transform: translate3d(40px, -40px, 0) scale(1.10); } }
+
+  .glass {
+    position: relative;
+    background: linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .035));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 12px 32px rgba(2, 5, 16, .35), inset 0 1px 0 rgba(255, 255, 255, .16);
+  }
+  .glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 32%, rgba(167, 139, 250, .35) 68%, rgba(255, 255, 255, .18));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .glass::after {
+    content: "";
+    position: absolute;
+    width: 140px;
+    height: 140px;
+    left: -50px;
+    top: -50px;
+    background: radial-gradient(circle, rgba(255, 255, 255, .16), transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  header, section, aside, main, details { position: relative; z-index: 1; }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 16px;
+    overflow: hidden;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .orb {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e0e7ff, #a78bfa 45%, #6366f1 70%, #1e1b4b 100%);
+    box-shadow: 0 0 22px rgba(167, 139, 250, .55), inset 0 0 12px rgba(255, 255, 255, .5);
+    animation: breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe { 0%, 100% { transform: scale(1); opacity: .95; } 50% { transform: scale(1.04); opacity: 1; } }
+  .brand-text h1 { margin: 0; font-size: 17px; letter-spacing: .24em; font-weight: 600; }
+  .brand-text span { font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: linear-gradient(145deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .04));
+    color: var(--ink);
+    padding: 8px 12px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s, background .15s, border-color .15s;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .btn:hover { border-color: var(--line-strong); box-shadow: 0 6px 18px rgba(2, 5, 16, .3); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.99); }
+  .btn.primary {
+    border-color: rgba(167, 139, 250, .5);
+    background: linear-gradient(135deg, rgba(139, 92, 246, .55), rgba(56, 189, 248, .35));
+    box-shadow: 0 8px 22px rgba(99, 102, 241, .25);
+  }
+  .btn.gold {
+    border-color: rgba(251, 191, 36, .4);
+    background: linear-gradient(135deg, rgba(251, 191, 36, .22), rgba(244, 114, 182, .18));
+  }
+  .btn.danger {
+    border-color: rgba(251, 113, 133, .45);
+    color: #ffd7de;
+    background: linear-gradient(135deg, rgba(251, 113, 133, .20), rgba(244, 63, 94, .12));
+  }
+  .btn.active {
+    border-color: rgba(167, 139, 250, .7);
+    box-shadow: 0 0 0 2px rgba(167, 139, 250, .15), 0 8px 22px rgba(99, 102, 241, .25);
+  }
+  .btn.icon { width: 42px; height: 38px; padding: 0; }
+
+  .statusbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; overflow: hidden; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 4px 9px; background: rgba(255, 255, 255, .03);
+  }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .dot-on { background: var(--mint); box-shadow: 0 0 10px rgba(110, 231, 183, .7); }
+  .dot-off { background: #fb7185; box-shadow: 0 0 10px rgba(251, 113, 133, .6); }
+  .dot-na { background: #64748b; }
+
+  .layout { flex: 1; min-height: 0; display: grid; grid-template-columns: 270px minmax(0, 1fr) 290px; gap: 12px; }
+  .col { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .card { padding: 14px; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+  .grow { flex: 1; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .card-head h2 { margin: 0; font-size: 13px; letter-spacing: .06em; font-weight: 600; }
+  .hint { color: var(--muted); font-size: 11px; }
+  .small { font-size: 11px; }
+  .muted { color: var(--muted); }
+  .up { color: var(--mint); } .down { color: #fda4af; } .flat { color: #94a3b8; }
+  .empty { color: var(--muted); font-size: 12px; padding: 8px; text-align: center; }
+
+  input {
+    background: rgba(8, 12, 28, .45);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font: inherit;
+    font-size: 13px;
+    min-width: 0;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { outline: none; border-color: rgba(167, 139, 250, .6); box-shadow: 0 0 0 3px rgba(167, 139, 250, .12); }
+  input::placeholder { color: rgba(154, 166, 195, .7); }
+  input[type=range] { accent-color: var(--lav); padding: 0; }
+
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quick-grid .wide { grid-column: 1 / -1; }
+  .mem-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+  .mem-item {
+    padding: 8px 10px; border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .07);
+    font-size: 12px; color: #c9d3ea;
+  }
+  .mem-item b { color: #ddd6fe; font-weight: 600; }
+
+  .center { min-height: 0; }
+  #chatlog { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px; min-height: 120px; }
+  .msg { max-width: 88%; padding: 10px 13px; border-radius: 12px; line-height: 1.55; animation: msgIn .18s ease; }
+  .msg.jarvis {
+    align-self: flex-start;
+    background: linear-gradient(145deg, rgba(56, 189, 248, .12), rgba(255, 255, 255, .04));
+    border: 1px solid rgba(125, 211, 252, .22);
+  }
+  .msg.sen {
+    align-self: flex-end;
+    background: linear-gradient(145deg, rgba(167, 139, 250, .18), rgba(255, 255, 255, .04));
+    border: 1px solid rgba(167, 139, 250, .28);
+  }
+  .msg .who { display: block; font-size: 10px; letter-spacing: .08em; color: var(--muted); margin-bottom: 4px; }
+  .msg.sen .who { text-align: right; color: #c4b5fd; }
+  .msg pre.code {
+    background: rgba(2, 6, 18, .6); border: 1px solid var(--line); border-radius: 8px;
+    padding: 10px; overflow-x: auto; font-family: ui-monospace, Consolas, monospace;
+    font-size: 12px; color: #c7e9ff; margin: 6px 0;
+  }
+  .msg a { color: #93c5fd; }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  .chat-input-row { display: flex; gap: 8px; margin-top: 10px; }
+  .chat-input-row input { flex: 1; }
+  .send { white-space: nowrap; }
+  #pending-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #pending-row:empty { display: none; }
+
+  .metric { margin-bottom: 10px; }
+  .metric-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .metric-head b { color: var(--ink); font-weight: 600; }
+  .bar { height: 6px; background: rgba(255, 255, 255, .07); border-radius: 6px; overflow: hidden; }
+  .bar > i {
+    display: block; height: 100%; width: 0%; border-radius: 6px;
+    background: linear-gradient(90deg, #8b5cf6, #7dd3fc);
+    box-shadow: 0 0 10px rgba(139, 92, 246, .35);
+    transition: width .5s ease;
+  }
+  .bar.rose > i { background: linear-gradient(90deg, #f472b6, #fbbf24); box-shadow: 0 0 10px rgba(244, 114, 182, .35); }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    font-size: 11px; border: 1px solid var(--line); border-radius: 8px;
+    padding: 3px 8px; color: var(--muted); background: rgba(255, 255, 255, .03);
+  }
+  .tag.hot { border-color: rgba(251, 113, 133, .5); color: #fecdd3; }
+
+  .pf-cards { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; }
+  .pf-card {
+    border: 1px solid rgba(255, 255, 255, .09); border-radius: var(--radius-sm);
+    padding: 8px 10px; background: rgba(255, 255, 255, .035); font-size: 12px;
+  }
+  .pf-card .line { display: flex; justify-content: space-between; gap: 8px; }
+  .pf-card .sym { font-weight: 600; letter-spacing: .04em; }
+
+  .hub-modal {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(3, 6, 16, .6);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .hub-modal.open { display: flex; }
+  .hub-shell { width: min(1100px, 96vw); max-height: 90vh; overflow: auto; padding: 18px; }
+  .hub-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px;
+  }
+  .hub-head h2 { margin: 0; font-size: 16px; letter-spacing: .08em; }
+  .hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .hub-card { padding: 14px; overflow: hidden; }
+  .hub-card h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #c4b5fd; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .row:last-child { margin-bottom: 0; }
+  .row input { flex: 1; min-width: 100px; }
+  .center-row { align-items: center; }
+  .w-70 { max-width: 74px; }
+  .w-90 { max-width: 100px; }
+  .span-2 { grid-column: 1 / -1; }
+  .mini-list { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+  .mini-row {
+    display: flex; justify-content: space-between; gap: 8px; font-size: 12px;
+    color: #c9d3ea; border-bottom: 1px solid rgba(255, 255, 255, .06); padding: 4px 0;
+  }
+  .mini-row b { color: var(--ink); font-weight: 600; }
+  .mini-row .x { cursor: pointer; color: #fda4af; border: none; background: none; font: inherit; }
+  .hub-status { margin-top: 8px; font-size: 12px; color: #86efac; min-height: 16px; }
+  .wx-day {
+    border: 1px solid rgba(255, 255, 255, .08); border-radius: var(--radius-sm);
+    padding: 6px 8px; font-size: 11.5px; background: rgba(255, 255, 255, .03);
+  }
+
+  .admin { padding: 12px 14px; overflow: hidden; }
+  .admin summary { cursor: pointer; font-size: 12px; letter-spacing: .08em; color: var(--muted); }
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .admin h3 { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #c4b5fd; margin: 10px 0 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px; border-bottom: 1px solid var(--line); }
+  td { padding: 4px; border-bottom: 1px solid rgba(255, 255, 255, .05); color: #c9d3ea; word-break: break-all; }
+  .row-inline { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .row-inline input { flex: 1; min-width: 100px; }
+  #logstream, #decisions { max-height: 140px; overflow-y: auto; font-size: 11px; line-height: 1.6; color: #b9c4dd; }
+  #scan-info { font-size: 11px; color: var(--muted); margin: 4px 0; }
+
+  .restart-overlay {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(3, 6, 16, .75);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; text-align: center; padding: 24px;
+  }
+  .restart-overlay.open { display: flex; }
+  .restart-orb {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #e0e7ff, #a78bfa 45%, #6366f1 70%, #1e1b4b 100%);
+    box-shadow: 0 0 35px rgba(167, 139, 250, .7);
+    animation: breathe 1.2s ease-in-out infinite;
+  }
+  .restart-overlay h2 { margin: 0; font-size: 17px; letter-spacing: .08em; }
+  .restart-overlay p { margin: 0; max-width: 460px; color: var(--muted); font-size: 13px; }
+
+  .hidden { display: none !important; }
+  * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .18) transparent; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  body.mini .left,
+  body.mini .right,
+  body.mini #statusbar,
+  body.mini .admin { display: none; }
+  body.mini .layout { grid-template-columns: 1fr; }
+  body.mini #chatlog { min-height: 0; }
+
+  @media (max-width: 1100px) {
+    body { height: auto; overflow: auto; }
+    .layout { grid-template-columns: 1fr; }
+    .left, .right { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .admin-grid { grid-template-columns: 1fr; }
+    .hub-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    body { padding: 12px; }
+    .header { flex-direction: column; align-items: stretch; gap: 10px; }
+    .actions { justify-content: flex-start; }
+    .left, .right { grid-template-columns: 1fr; }
+    .span-2 { grid-column: auto; }
+    .brand-text span { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="aurora a"></div>
+  <div class="aurora b"></div>
+  <div class="aurora c"></div>
+
+  <header class="glass header">
+    <div class="brand">
+      <span class="orb"></span>
+      <div class="brand-text">
+        <h1>JARVIS</h1>
+        <span>Kişisel yapay zekâ asistanı</span>
+      </div>
+    </div>
+    <nav class="actions">
+      <button class="btn primary" onclick="openHub()">Komut merkezi</button>
+      <button class="btn" id="lang-btn" onclick="toggleLanguage()">TR</button>
+      <button class="btn" id="tts-btn" onclick="toggleTTS()">Sesli okuma: Kapalı</button>
+      <button class="btn" id="mini-btn" onclick="toggleMini()">Mini</button>
+    </nav>
+  </header>
+
+  <section class="glass statusbar" id="statusbar">
+    <span class="pill"><span class="dot dot-na" id="dot-bot"></span>Bot <b id="bot-state">…</b></span>
+    <span class="pill"><span class="dot dot-na" id="dot-gemini"></span>Gemini <b id="gemini-state">…</b></span>
+    <span class="pill">Süre <b id="uptime">…</b></span>
+    <span class="pill">Tünel <b id="tunnel-state">…</b></span>
+  </section>
+
+  <div class="layout">
+    <aside class="col left">
+      <section class="glass card">
+        <div class="card-head"><h2>Hızlı başlat</h2><span class="hint">tek dokunuş</span></div>
+        <div class="quick-grid">
+          <button class="btn" onclick="quick('sistem durumu')">Sistem durumu</button>
+          <button class="btn" onclick="quick('portföy durumum')">Portföy</button>
+          <button class="btn" onclick="quick('ekranı analiz et')">Ekranı analiz et</button>
+          <button class="btn" onclick="quick('hava durumu')">Hava durumu</button>
+          <button class="btn wide gold" onclick="sendCallLink()">Telefonumu ara</button>
+          <button class="btn wide" onclick="quick('hafızamı özetle')">Hafızamı özetle</button>
+        </div>
+      </section>
+      <section class="glass card grow">
+        <div class="card-head"><h2>Hafıza</h2><span class="hint">son kayıtlar</span></div>
+        <div class="mem-list" id="memory-list"><div class="empty">Yükleniyor…</div></div>
+      </section>
+    </aside>
+
+    <main class="glass card center">
+      <div class="card-head"><h2>Sohbet</h2><span class="hint">Telegram ile aynı çekirdek</span></div>
+      <div id="chatlog">
+        <div class="empty">Bir komut yazın, mikrofonla konuşun veya soldaki hızlı komutları kullanın.</div>
+      </div>
+      <div id="pending-row"></div>
+      <div class="chat-input-row">
+        <input id="chat-in" placeholder="örn. sesi 20 yap · portföy durumum · ekranı analiz et"
+               onkeydown="if(event.key==='Enter')sendChat()">
+        <button class="btn primary send" onclick="sendChat()">Gönder</button>
+        <button class="btn icon" id="mic-btn" onclick="toggleMic()" title="Mikrofon">🎙</button>
+      </div>
+    </main>
+
+    <aside class="col right">
+      <section class="glass card">
+        <div class="card-head"><h2>Sistem</h2><span class="hint" id="sys-time">—</span></div>
+        <div class="metric">
+          <div class="metric-head"><span>CPU</span><b id="sys-cpu">—</b></div>
+          <div class="bar"><i id="sys-cpu-bar"></i></div>
+        </div>
+        <div class="metric">
+          <div class="metric-head"><span>RAM</span><b id="sys-ram">—</b></div>
+          <div class="bar rose"><i id="sys-ram-bar"></i></div>
+        </div>
+        <div class="tags">
+          <span class="tag" id="sys-cpu-temp">CPU —</span>
+          <span class="tag" id="sys-gpu-temp">GPU —</span>
+          <span class="tag" id="sys-gpu-util">GPU kullanım —</span>
+        </div>
+      </section>
+      <section class="glass card grow">
+        <div class="card-head"><h2>Portföy</h2><span class="hint" id="pf-total">—</span></div>
+        <div class="pf-cards" id="pf-cards"><div class="empty">Yükleniyor…</div></div>
+      </section>
+    </aside>
+  </div>
+
+  <div class="hub-modal" id="hub-modal">
+    <div class="glass hub-shell">
+      <div class="hub-head">
+        <div><h2>Komut merkezi</h2><span class="hint">tüm araçlar tek yerde</span></div>
+        <button class="btn" onclick="closeHub()">Kapat</button>
+      </div>
+      <div class="hub-grid">
+        <section class="glass hub-card">
+          <h3>Sistem</h3>
+          <div class="mini-list">
+            <div class="mini-row"><span>Mesaj</span><b id="msgcount">—</b></div>
+            <div class="mini-row"><span>Son mesaj</span><b id="lastmsg">—</b></div>
+            <div class="mini-row"><span>Araç</span><b id="toolcount">—</b></div>
+            <div class="mini-row"><span>Telegram</span><b id="cfg-tg">—</b></div>
+            <div class="mini-row"><span>Gemini anahtarı</span><b id="cfg-gem">—</b></div>
+            <div class="mini-row"><span>Ses</span><b id="voice-state">—</b></div>
+            <div class="mini-row"><span>Son çökme</span><b id="crash" class="down">yok</b></div>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn" onclick="restartJarvis()">Yeniden başlat</button>
+            <button class="btn danger" onclick="shutdownJarvis()">Durdur</button>
+          </div>
+        </section>
+
+        <section class="glass hub-card">
+          <h3>Hatırlatıcılar</h3>
+          <div class="row">
+            <input id="rem-text" placeholder="Hatırlatma metni">
+            <input id="rem-min" type="number" min="1" placeholder="dk" class="w-70">
+            <button class="btn" onclick="addReminder()">Ekle</button>
+          </div>
+          <div class="row">
+            <input id="brief-time" placeholder="08:00" class="w-90">
+            <button class="btn" onclick="setBriefing()">Brifing</button>
+            <button class="btn" onclick="disableBriefing()">Kapat</button>
+          </div>
+          <div class="mini-list" id="rem-list"><div class="empty">Yükleniyor…</div></div>
+        </section>
+
+        <section class="glass hub-card">
+          <h3>Bilgi tabanı</h3>
+          <div class="row">
+            <input id="kb-q" placeholder="Not/dosya ara…" onkeydown="if(event.key==='Enter')searchKnowledge()">
+            <button class="btn" onclick="searchKnowledge()">Ara</button>
+          </div>
+          <div class="mini-list" id="kb-results"></div>
+          <div class="row">
+            <input id="kb-title" placeholder="Not başlığı">
+            <input id="kb-tags" placeholder="etiket" class="w-90">
+          </div>
+          <div class="row">
+            <input id="kb-content" placeholder="Not içeriği">
+            <button class="btn" onclick="addNote()">Not ekle</button>
+          </div>
+        </section>
+
+        <section class="glass hub-card">
+          <h3>Sistem kontrolü</h3>
+          <div class="row center-row">
+            <span class="hint">Parlaklık</span>
+            <input id="brightness" type="range" min="0" max="100" value="50"
+                   oninput="document.getElementById('brightness-val').textContent=this.value+'%'">
+            <b id="brightness-val" class="small">50%</b>
+            <button class="btn" onclick="sysControl('parlaklik', document.getElementById('brightness').value)">Uygula</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="sysControl('wifi','ac')">Wi-Fi aç</button>
+            <button class="btn" onclick="sysControl('wifi','kapat')">Wi-Fi kapat</button>
+            <button class="btn" onclick="sysControl('wifi_durumu')">Durum</button>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="sysControl('bluetooth','ac')">BT aç</button>
+            <button class="btn" onclick="sysControl('bluetooth','kapat')">BT kapat</button>
+            <button class="btn" onclick="sysControl('geri_donusum')">Çöpü boşalt</button>
+            <button class="btn" onclick="sysControl('pil_raporu')">Pil raporu</button>
+            <button class="btn" onclick="sysControl('disk')">Disk</button>
+          </div>
+          <div class="hub-status" id="sys-status"></div>
+        </section>
+
+        <section class="glass hub-card">
+          <h3>Hava tahmini</h3>
+          <div class="row">
+            <button class="btn" onclick="loadWeather('bugun')">Bugün</button>
+            <button class="btn" onclick="loadWeather('yarin')">Yarın</button>
+            <button class="btn" onclick="loadWeather('7gun')">7 gün</button>
+            <button class="btn" onclick="loadWeather('saatlik')">Saatlik</button>
+          </div>
+          <div class="mini-list" id="wx-list"><div class="empty">Yükleniyor…</div></div>
+        </section>
+
+        <section class="glass hub-card span-2">
+          <h3>Eklentiler & dil</h3>
+          <div class="row">
+            <button class="btn" onclick="setLanguage('tr')">Türkçe</button>
+            <button class="btn" onclick="setLanguage('en')">English</button>
+            <span class="hint">Asistan yanıt dili; arayüz Türkçe kalır.</span>
+          </div>
+          <div id="plugin-list" class="mini-list"><div class="empty">Yükleniyor…</div></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <details class="glass admin">
+    <summary>Gelişmiş · uygulamalar / kanallar / loglar / onay geçmişi</summary>
+    <div class="admin-grid">
+      <div>
+        <h3>Uygulama yöneticisi</h3>
+        <div class="row-inline">
+          <input id="app-name" placeholder="isim (örn. spotify)">
+          <input id="app-path" placeholder="dosya yolu">
+          <button class="btn" onclick="addApp()">Ekle</button>
+          <button class="btn" onclick="loadApps()">Yenile</button>
+          <button class="btn" onclick="scanShortcuts()">Tara</button>
+        </div>
+        <div id="scan-info"></div>
+        <table><thead><tr><th>İsim</th><th>Yol</th><th></th></tr></thead><tbody id="apps"></tbody></table>
+      </div>
+      <div>
+        <h3>Kanal yöneticisi</h3>
+        <div class="row-inline">
+          <input id="ch-name" placeholder="kayıt adı">
+          <input id="ch-id" placeholder="channel_id (UC…)">
+          <button class="btn" onclick="addChannel()">Ekle</button>
+          <button class="btn" onclick="loadChannels()">Yenile</button>
+        </div>
+        <table><thead><tr><th>Ad</th><th>channel_id</th><th></th></tr></thead><tbody id="channels"></tbody></table>
+        <h3>Canlı log</h3>
+        <div id="logstream"></div>
+        <h3>Onay geçmişi</h3>
+        <div id="decisions"></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="restart-overlay" id="restart-overlay">
+    <div class="restart-orb"></div>
+    <h2>JARVIS yeniden başlatılıyor</h2>
+    <p id="restart-msg">Bot, panel ve tünel kapatılıp yeniden açılıyor. Yaklaşık 10-20 saniye sürer; sayfa otomatik yenilenecek.</p>
+  </div>
+
+<script>
+let ttsEnabled = localStorage.getItem("jarvis_tts") === "1";
+let ttsAudio = null;
+function syncTTSButton() {
+  const btn = document.getElementById("tts-btn");
+  btn.textContent = "Sesli okuma: " + (ttsEnabled ? "Açık" : "Kapalı");
+  btn.classList.toggle("active", ttsEnabled);
+}
+function toggleTTS() {
+  ttsEnabled = !ttsEnabled;
+  localStorage.setItem("jarvis_tts", ttsEnabled ? "1" : "0");
+  syncTTSButton();
+  if (!ttsEnabled && ttsAudio) { ttsAudio.pause(); ttsAudio = null; }
+}
+async function playTTS(text) {
+  if (!ttsEnabled || !text) return;
+  try {
+    const r = await fetch("/api/tts", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ text }) });
+    if (!r.ok) return;
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    if (ttsAudio) ttsAudio.pause();
+    ttsAudio = new Audio(url);
+    ttsAudio.onended = () => URL.revokeObjectURL(url);
+    ttsAudio.play().catch(() => {});
+  } catch (e) { /* TTS opsiyonel */ }
+}
+function toggleMini() {
+  const active = document.body.classList.toggle("mini");
+  localStorage.setItem("jarvis_mini", active ? "1" : "0");
+  document.getElementById("mini-btn").classList.toggle("active", active);
+}
+async function jget(url) { const r = await fetch(url); return r.json(); }
+async function jpost(url, body) {
+  const r = await fetch(url, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body) });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.detail || "hata");
+  return d;
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderText(text) {
+  const parts = String(text ?? "").split("```");
+  return parts.map((part, index) => {
+    if (index % 2 === 1) return `<pre class="code">${esc(part.replace(/^[a-zA-Z0-9_+-]*\n/, ""))}</pre>`;
+    return esc(part).replace(/\n/g, "<br>");
+  }).join("");
+}
+function fmtUptime(s) {
+  s = s || 0;
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h > 0 ? h + "s " : "") + m + "d " + sec + "sn";
+}
+function setDot(id, state) {
+  const el = document.getElementById(id);
+  el.className = "dot " + (state === true ? "dot-on" : state === false ? "dot-off" : "dot-na");
+}
+function setBar(id, percent) {
+  const value = Math.max(0, Math.min(100, Number(percent) || 0));
+  document.getElementById(id).style.width = value + "%";
+}
+async function refreshStatus() {
+  try {
+    const s = await jget("/api/status");
+    setDot("dot-bot", s.bot_running);
+    document.getElementById("bot-state").textContent = s.bot_running ? "Aktif" : "Pasif";
+    setDot("dot-gemini", s.gemini_ok);
+    document.getElementById("gemini-state").textContent = s.gemini_ok === true ? "OK" : s.gemini_ok === false ? "Hata" : "—";
+    document.getElementById("uptime").textContent = fmtUptime(s.uptime_seconds);
+    document.getElementById("msgcount").textContent = s.message_count;
+    document.getElementById("lastmsg").textContent = s.last_message_at || "—";
+    document.getElementById("toolcount").textContent = s.tool_count;
+    document.getElementById("cfg-tg").textContent = s.telegram_configured ? "yapılandırıldı" : "eksik";
+    document.getElementById("cfg-gem").textContent = s.gemini_configured ? "yapılandırıldı" : "eksik";
+    const tunnelEl = document.getElementById("tunnel-state");
+    if (s.tunnel_url) {
+      tunnelEl.textContent = (s.tunnel_running ? "" : "kapalı · ") + s.tunnel_url.replace("https://", "");
+      tunnelEl.title = s.tunnel_url;
+      tunnelEl.style.color = s.tunnel_running ? "#4ade80" : "#fca5a5";
+    } else {
+      tunnelEl.textContent = "hazır değil";
+      tunnelEl.title = "Cloudflare Tunnel başlatılamadı (cloudflared kurulu mu?)";
+    }
+    document.getElementById("crash").textContent = s.last_crash ? (s.last_crash.time + " " + s.last_crash.service + ": " + s.last_crash.reason) : "yok";
+    const voiceEl = document.getElementById("voice-state");
+    if (voiceEl) {
+      if (s.voice_engine === "piper") {
+        voiceEl.textContent = s.voice_ready ? "Fahrettin hazır" : "Ses yükleniyor…";
+        voiceEl.style.color = s.voice_ready ? "#86efac" : "#fcd34d";
+      } else {
+        voiceEl.textContent = s.voice_engine || "—";
+        voiceEl.style.color = "";
+      }
+    }
+  } catch (e) { /* sessiz */ }
+}
+async function refreshSystem() {
+  try {
+    const s = await jget("/api/system");
+    document.getElementById("sys-time").textContent = s.time || "—";
+    document.getElementById("sys-cpu").textContent = (s.cpu_percent ?? 0).toFixed(0) + "%";
+    setBar("sys-cpu-bar", s.cpu_percent);
+    const ramText = `%${(s.ram_percent ?? 0).toFixed(0)} · ${((s.ram_used_mb ?? 0)/1024).toFixed(1)}/${((s.ram_total_mb ?? 0)/1024).toFixed(0)} GB`;
+    document.getElementById("sys-ram").textContent = ramText;
+    setBar("sys-ram-bar", s.ram_percent);
+    const cpuTemp = s.cpu_temp;
+    const cpuEl = document.getElementById("sys-cpu-temp");
+    cpuEl.textContent = "CPU " + (cpuTemp == null ? "—" : cpuTemp + "°C");
+    cpuEl.classList.toggle("hot", cpuTemp != null && cpuTemp >= 85);
+    const gpu = s.gpu || {};
+    const gpuEl = document.getElementById("sys-gpu-temp");
+    gpuEl.textContent = "GPU " + (gpu.temp == null ? "—" : gpu.temp + "°C");
+    gpuEl.classList.toggle("hot", gpu.temp != null && gpu.temp >= 85);
+    document.getElementById("sys-gpu-util").textContent = "GPU kullanım " + (gpu.util == null ? "—" : "%" + gpu.util);
+  } catch (e) { /* sessiz */ }
+}
+async function refreshPortfolio() {
+  try {
+    const d = await jget("/api/portfolio");
+    const container = document.getElementById("pf-cards");
+    if (!d.holdings || !d.holdings.length) {
+      container.innerHTML = '<div class="muted">Henüz hisse yok. “THYAO hissesi ekle” diyebilirsin.</div>';
+      document.getElementById("pf-total").textContent = "—";
+      return;
+    }
+    container.innerHTML = d.holdings.map(row => {
+      const cls = row.change_pct > 0 ? "up" : row.change_pct < 0 ? "down" : "flat";
+      const change = row.change_pct == null ? "—" : (row.change_pct > 0 ? "+" : "") + row.change_pct.toFixed(2) + "%";
+      const profit = row.profit == null ? "—" : (row.profit > 0 ? "+" : "") + row.profit.toFixed(2);
+      const price = row.price == null ? "veri yok" : row.price;
+      return `<div class="pf-card">
+        <div class="line"><span class="sym">${esc(row.symbol)}</span><span class="${cls}">${change}</span></div>
+        <div class="line"><span class="muted">${price}</span><span class="${cls}">${profit}</span></div>
+      </div>`;
+    }).join("");
+    const totals = d.totals || {};
+    const cls = totals.profit > 0 ? "up" : totals.profit < 0 ? "down" : "flat";
+    document.getElementById("pf-total").innerHTML = `<span class="${cls}">${(totals.profit >= 0 ? "+" : "")}${(totals.profit ?? 0).toFixed(2)}</span>`;
+  } catch (e) { /* sessiz */ }
+}
+async function refreshMemory() {
+  try {
+    const d = await jget("/api/memory?limit=10");
+    const rows = d.memories || [];
+    const container = document.getElementById("memory-list");
+    if (!rows.length) {
+      container.innerHTML = '<div class="muted">Hafıza boş. “Şehrim İstanbul” veya “Sevdiğim şarkı: …” diyebilirsin.</div>';
+      return;
+    }
+    container.innerHTML = rows.map(item =>
+      `<div class="mem-item"><b>${esc(item.key)}</b>: ${esc(item.value)} <span class="muted">· ${esc(item.category)}</span></div>`).join("");
+  } catch (e) { /* sessiz */ }
+}
+async function shutdownJarvis() {
+  if (!confirm("JARVIS tamamen durdurulsun mu?")) return;
+  try { await jpost("/api/shutdown", {}); alert("Kapatma isteği gönderildi."); }
+  catch (e) { alert("İstek gönderilemedi: " + e.message); }
+}
+async function restartJarvis() {
+  if (!confirm("JARVIS yeniden başlatılsın mı? (Bot + panel + tünel, ~10-20 sn)")) return;
+  const overlay = document.getElementById("restart-overlay");
+  const message = document.getElementById("restart-msg");
+  overlay.classList.add("open");
+  const started = Date.now();
+  try {
+    await jpost("/api/restart", {});
+  } catch (e) {
+    message.textContent = "Yeniden başlatma isteği gönderilemedi: " + e.message;
+    return;
+  }
+  const timer = setInterval(async () => {
+    const elapsed = Date.now() - started;
+    try {
+      const response = await fetch("/api/health", { cache: "no-store" });
+      if (response.ok && elapsed > 7000) {
+        clearInterval(timer);
+        location.reload();
+      }
+    } catch (e) { /* sunucu henüz açılmadı */ }
+    if (elapsed > 90000) {
+      clearInterval(timer);
+      message.textContent = "JARVIS 90 saniye içinde açılamadı. Masaüstü kısayolundan veya terminalden 'python run.py' ile başlatın.";
+    }
+  }, 2000);
+}
+async function refreshLogs() {
+  try {
+    const d = await jget("/api/logs?limit=30");
+    document.getElementById("logstream").innerHTML = d.logs.length
+      ? d.logs.map(l => `<div><span class="muted">${esc(l.time)}</span> <span class="accent">[${esc(l.logger)}]</span> ${esc(l.message)}</div>`).join("")
+      : '<div class="muted">kayıt yok</div>';
+  } catch (e) { /* sessiz */ }
+}
+async function refreshDecisions() {
+  try {
+    const d = await jget("/api/decisions?limit=20");
+    document.getElementById("decisions").innerHTML = d.decisions.length
+      ? d.decisions.map(x => `<div><span class="muted">${esc(x.time)}</span> ${esc(x.message)}</div>`).join("")
+      : '<div class="muted">henüz onay/ret yok</div>';
+  } catch (e) { /* sessiz */ }
+}
+async function loadApps() {
+  const d = await jget("/api/apps");
+  document.getElementById("apps").innerHTML = d.apps.map(a =>
+    `<tr><td class="accent">${esc(a.name)}</td><td>${esc(a.path)}</td>` +
+    `<td><button class="btn btn-danger" onclick="delApp('${esc(a.name)}')">Sil</button></td></tr>`).join("");
+}
+async function addApp() {
+  const name = document.getElementById("app-name").value, path = document.getElementById("app-path").value;
+  try { await jpost("/api/apps", { action: "add", name, path }); document.getElementById("app-name").value = ""; document.getElementById("app-path").value = ""; loadApps(); }
+  catch (e) { alert("Eklenemedi: " + e.message); }
+}
+async function delApp(name) {
+  if (!confirm(name + " silinsin mi?")) return;
+  try { await jpost("/api/apps", { action: "delete", name }); loadApps(); }
+  catch (e) { alert("Silinemedi: " + e.message); }
+}
+async function loadChannels() {
+  const d = await jget("/api/channels");
+  document.getElementById("channels").innerHTML = d.channels.map(c =>
+    `<tr><td class="accent">${esc(c.name)}</td><td>${esc(c.channel_id)}</td>` +
+    `<td><button class="btn btn-danger" onclick="delChannel('${esc(c.name)}')">Sil</button></td></tr>`).join("");
+}
+async function addChannel() {
+  const name = document.getElementById("ch-name").value, channel_id = document.getElementById("ch-id").value;
+  try { await jpost("/api/channels", { action: "add", name, channel_id }); document.getElementById("ch-name").value = ""; document.getElementById("ch-id").value = ""; loadChannels(); }
+  catch (e) { alert("Eklenemedi: " + e.message); }
+}
+async function delChannel(name) {
+  if (!confirm(name + " silinsin mi?")) return;
+  try { await jpost("/api/channels", { action: "delete", name }); loadChannels(); }
+  catch (e) { alert("Silinemedi: " + e.message); }
+}
+async function scanShortcuts() {
+  document.getElementById("scan-info").textContent = "taranıyor…";
+  try {
+    const d = await jpost("/api/scan-shortcuts", { force: true });
+    document.getElementById("scan-info").textContent =
+      d.updated ? (d.count + " uygulama bulundu, indeks güncellendi.") : ("Önbellek güncel (" + d.count + " uygulama).");
+    loadApps();
+  } catch (e) { document.getElementById("scan-info").textContent = "Tarama hatası: " + e.message; }
+}
+function quick(text) {
+  const input = document.getElementById("chat-in");
+  input.value = text;
+  sendChat();
+}
+async function sendCallLink() {
+  bubble("jarvis", "Arama linki hazırlanıyor…");
+  try {
+    const d = await jpost("/api/call", { reason: "Beni aradınız efendim, nasıl yardımcı olabilirim?" });
+    bubble("jarvis", "Telefon arama linki: " + d.url +
+      (d.telegram_sent ? " (Telegram'a gönderildi)" : " (Telegram'a gönderilemedi)") +
+      (d.tunnel_configured ? "" : " · Uyarı: PUBLIC_TUNNEL_URL ayarlı değil, telefon erişemez."));
+  } catch (e) { bubble("jarvis", "Arama linki oluşturulamadı: " + e.message); }
+}
+function bubble(who, text) {
+  const log = document.getElementById("chatlog");
+  log.querySelectorAll(".empty").forEach(el => el.remove());
+  const div = document.createElement("div");
+  div.className = "msg " + (who === "sen" ? "sen" : "jarvis");
+  div.innerHTML = `<span class="who">${who === "sen" ? "SEN" : "JARVIS"}</span>${renderText(text)}`;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+function showFiles(files) {
+  const log = document.getElementById("chatlog");
+  (files || []).forEach(f => {
+    const div = document.createElement("div");
+    div.className = "msg jarvis";
+    div.innerHTML = `📎 <a href="${esc(f.url)}" target="_blank">${esc(f.name)}</a>`;
+    log.appendChild(div);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+function showPending(pending) {
+  const row = document.getElementById("pending-row");
+  row.innerHTML = "";
+  if (!pending) return;
+  if (pending.type === "confirmation") {
+    row.innerHTML = `<button class="btn" onclick="resolveChat('confirm','yes')">✅ Evet</button>
+                     <button class="btn btn-danger" onclick="resolveChat('confirm','no')">❌ Hayır</button>`;
+  } else if (pending.type === "choice") {
+    row.innerHTML = (pending.options || []).slice(0, 8).map(o =>
+      `<button class="btn" onclick="resolveChat('choice','${esc(o.id)}')">${esc(o.label)}</button>`).join("");
+  }
+}
+async function sendChat() {
+  const box = document.getElementById("chat-in");
+  const msg = box.value.trim();
+  if (!msg) return;
+  box.value = "";
+  bubble("sen", msg);
+  try {
+    const d = await jpost("/api/chat", { message: msg });
+    bubble("jarvis", d.reply);
+    showFiles(d.files);
+    showPending(d.pending);
+    playTTS(d.reply);
+    refreshMemory();
+  } catch (e) { bubble("jarvis", "Hata: " + e.message); }
+}
+async function resolveChat(kind, value) {
+  document.getElementById("pending-row").innerHTML = "";
+  try {
+    const d = await jpost("/api/chat/resolve", { kind, value });
+    bubble("jarvis", d.reply);
+    showFiles(d.files);
+    showPending(d.pending);
+    playTTS(d.reply);
+  } catch (e) { bubble("jarvis", "Hata: " + e.message); }
+}
+let recorder = null, chunks = [], recStartedAt = 0;
+async function toggleMic() {
+  const btn = document.getElementById("mic-btn");
+  if (recorder) { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recorder = new MediaRecorder(stream);
+    chunks = [];
+    recStartedAt = Date.now();
+    recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      btn.textContent = "🎤";
+      const elapsed = Date.now() - recStartedAt;
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      const mime = recorder.mimeType || "audio/webm";
+      recorder.stream.getTracks().forEach(t => t.stop());
+      recorder = null;
+      if (elapsed < 1000 || blob.size < 2000) {
+        bubble("jarvis", "Kayıt çok kısa/küçük oldu, komut anlaşılamaz.");
+        return;
+      }
+      const b64 = await new Promise(res => {
+        const fr = new FileReader();
+        fr.onload = () => res(String(fr.result).split(",")[1]);
+        fr.readAsDataURL(blob);
+      });
+      bubble("sen", "🎤 ses gönderildi, çözümleniyor…");
+      try {
+        const d = await jpost("/api/voice_command", { audio_base64: b64, mime_type: mime });
+        bubble("sen", "🗣 " + d.transcript);
+        bubble("jarvis", d.reply);
+        showFiles(d.files);
+        showPending(d.pending);
+        playTTS(d.reply);
+      } catch (e) { bubble("jarvis", "Ses hatası: " + e.message); }
+    };
+    recorder.start();
+    btn.textContent = "⏹";
+  } catch (e) { bubble("jarvis", "Mikrofon açılamadı: " + e.message); }
+}
+function openHub() {
+  document.getElementById("hub-modal").classList.add("open");
+  loadReminders(); loadWeather("7gun"); loadPlugins(); syncLanguage();
+}
+function closeHub() {
+  document.getElementById("hub-modal").classList.remove("open");
+}
+function hubStatus(text, error) {
+  const el = document.getElementById("sys-status");
+  el.textContent = text || "";
+  el.style.color = error ? "#fca5a5" : "#7fd1a8";
+}
+async function loadReminders() {
+  try {
+    const d = await jget("/api/reminders");
+    const list = document.getElementById("rem-list");
+    const rows = [];
+    (d.briefings || []).forEach(b => {
+      if (b.enabled) rows.push(`<div class="mini-row"><span>Brifing <b>${esc(b.time_hhmm)}</b></span></div>`);
+    });
+    (d.reminders || []).forEach(r => {
+      rows.push(`<div class="mini-row"><span><b>${esc(r.due)}</b> · ${esc(r.text)}</span>` +
+        `<button class="x" onclick="delReminder(${Number(r.id)})">✕</button></div>`);
+    });
+    list.innerHTML = rows.length ? rows.join("") : '<div class="muted">Bekleyen hatırlatma yok.</div>';
+    if (d.briefings && d.briefings.length) {
+      document.getElementById("brief-time").value = d.briefings[0].time_hhmm || "08:00";
+    }
+  } catch (e) { /* sessiz */ }
+}
+async function addReminder() {
+  const text = document.getElementById("rem-text").value.trim();
+  const minutes = Number(document.getElementById("rem-min").value || 0);
+  if (!text) { alert("Hatırlatma metni gerekli."); return; }
+  try {
+    await jpost("/api/reminders", { text, minutes, at: "" });
+    document.getElementById("rem-text").value = "";
+    document.getElementById("rem-min").value = "";
+    loadReminders();
+  } catch (e) { alert("Eklenemedi: " + e.message); }
+}
+async function delReminder(id) {
+  try { await fetch(`/api/reminders/${id}`, { method: "DELETE" }); loadReminders(); }
+  catch (e) { alert("Silinemedi: " + e.message); }
+}
+async function setBriefing() {
+  const saat = document.getElementById("brief-time").value.trim() || "08:00";
+  try {
+    const d = await jpost("/api/briefing", { saat, kapat: false });
+    hubStatus(d.message || "Brifing ayarlandı.");
+    loadReminders();
+  } catch (e) { hubStatus("Brifing ayarlanamadı: " + e.message, true); }
+}
+async function disableBriefing() {
+  const saat = document.getElementById("brief-time").value.trim();
+  try {
+    const d = await jpost("/api/briefing", { saat, kapat: true });
+    hubStatus(d.message || "Brifing kapatıldı.");
+    loadReminders();
+  } catch (e) { hubStatus("Kapatılamadı: " + e.message, true); }
+}
+async function searchKnowledge() {
+  const q = document.getElementById("kb-q").value.trim();
+  try {
+    const d = await jget(`/api/knowledge?q=${encodeURIComponent(q)}&limit=8`);
+    const box = document.getElementById("kb-results");
+    const rows = (d.results || []).map(r => {
+      const link = r.source === "file"
+        ? `<span class="muted">${esc(r.path || "")}</span>` : "";
+      const del = r.source === "note"
+        ? `<button class="x" onclick="delNote(${Number(r.id)})">✕</button>` : "";
+      return `<div class="mini-row"><span><b>${esc(r.title)}</b> ${esc(r.snippet || "")} ${link}</span>${del}</div>`;
+    });
+    box.innerHTML = rows.length ? rows.join("") : '<div class="muted">Sonuç yok.</div>';
+  } catch (e) { /* sessiz */ }
+}
+async function addNote() {
+  const title = document.getElementById("kb-title").value.trim();
+  const content = document.getElementById("kb-content").value.trim();
+  const tags = document.getElementById("kb-tags").value.trim();
+  if (!title || !content) { alert("Başlık ve içerik gerekli."); return; }
+  try {
+    await jpost("/api/knowledge", { title, content, tags });
+    document.getElementById("kb-title").value = "";
+    document.getElementById("kb-content").value = "";
+    document.getElementById("kb-tags").value = "";
+    searchKnowledge();
+  } catch (e) { alert("Not eklenemedi: " + e.message); }
+}
+async function delNote(id) {
+  try { await fetch(`/api/knowledge/${id}`, { method: "DELETE" }); searchKnowledge(); }
+  catch (e) { alert("Silinemedi: " + e.message); }
+}
+async function sysControl(islem, deger) {
+  try {
+    const d = await jpost("/api/system/control", { islem, deger: String(deger ?? "") });
+    let text = d.message || "Tamam.";
+    if (d.files && d.files.length) {
+      text += " ";
+      d.files.forEach(f => { text += f.name + " "; });
+    }
+    hubStatus(text);
+    if (islem === "disk" && d.total_gb) {
+      hubStatus(`Disk %${d.percent} dolu · ${d.free_gb} GB boş.`);
+    }
+  } catch (e) { hubStatus("Hata: " + e.message, true); }
+}
+async function loadWeather(gun) {
+  try {
+    const d = await jget(`/api/weather?gun=${encodeURIComponent(gun)}`);
+    const box = document.getElementById("wx-list");
+    if (!d.success) { box.innerHTML = `<div class="muted">${esc(d.error || "Veri yok")}</div>`; return; }
+    let rows = `<div class="mini-row"><span><b>${esc(d.city || "")}</b></span></div>`;
+    if (d.summary) rows += `<div class="mini-row"><span>${esc(d.summary)}</span></div>`;
+    if (gun === "7gun" && d.forecast) {
+      rows += d.forecast.map(day =>
+        `<div class="wx-day"><b>${esc(day.date)}</b> · ${esc(day.condition)} · ` +
+        `${day.temp_min}–${day.temp_max}°C · yağış %${day.rain_probability ?? "?"}</div>`).join("");
+    } else if (gun === "saatlik" && d.hourly) {
+      rows += d.hourly.slice(0, 8).map(h =>
+        `<div class="mini-row"><span>${esc(String(h.time).replace("T", " ").slice(-5))}</span>` +
+        `<span>${h.temperature}°C · %${h.rain_probability ?? "?"}</span></div>`).join("");
+    }
+    box.innerHTML = rows;
+  } catch (e) { /* sessiz */ }
+}
+async function loadPlugins() {
+  try {
+    const d = await jget("/api/plugins");
+    const box = document.getElementById("plugin-list");
+    const files = (d.files || []).map(f => `<span class="pill">${esc(f.file)} (${f.tools})</span>`).join("");
+    const tools = (d.tools || []).map(t => `<span class="pill">${esc(t.name)}</span>`).join("");
+    box.innerHTML = (files || tools)
+      ? `<div class="mini-row"><span>${files}</span></div><div class="mini-row"><span>${tools}</span></div>`
+      : '<div class="muted">Plugin yok. plugins/ klasörüne .py ekleyin.</div>';
+  } catch (e) { /* sessiz */ }
+}
+async function syncLanguage() {
+  try {
+    const d = await jget("/api/language");
+    document.getElementById("lang-btn").textContent = (d.lang || "tr").toUpperCase();
+  } catch (e) { /* sessiz */ }
+}
+async function setLanguage(lang) {
+  try {
+    await jpost("/api/language", { lang });
+    document.getElementById("lang-btn").textContent = lang.toUpperCase();
+    hubStatus(lang === "en" ? "Assistant language: English." : "Asistan dili: Türkçe.");
+  } catch (e) { hubStatus("Dil değiştirilemedi: " + e.message, true); }
+}
+function toggleLanguage() {
+  const current = document.getElementById("lang-btn").textContent.toLowerCase();
+  setLanguage(current === "tr" ? "en" : "tr");
+}
+document.addEventListener("keydown", event => { if (event.key === "Escape") closeHub(); });
+document.getElementById("hub-modal").addEventListener("click", event => {
+  if (event.target.id === "hub-modal") closeHub();
+});
+syncLanguage();
+if (localStorage.getItem("jarvis_mini") === "1") document.body.classList.add("mini");
+syncTTSButton();
+refreshStatus(); refreshLogs(); refreshDecisions(); loadApps(); loadChannels();
+refreshSystem(); refreshPortfolio(); refreshMemory();
+setInterval(() => { refreshStatus(); refreshLogs(); refreshDecisions(); }, 3000);
+setInterval(refreshSystem, 3000);
+setInterval(refreshPortfolio, 60000);
+setInterval(refreshMemory, 15000);
+setInterval(() => { loadApps(); loadChannels(); }, 20000);
+</script>
+</body>
+</html>

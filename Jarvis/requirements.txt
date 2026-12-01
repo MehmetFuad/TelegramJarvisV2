@@ -1,0 +1,65 @@
+# JARVIS — Windows bagimliliklari
+# Kurulum (onerilen):  powershell -ExecutionPolicy Bypass -File scripts\kurulum.ps1
+# Elle:                pip install -r requirements.txt
+# Onerilen Python: 3.11 veya 3.12 (3.10 destekli; 3.13+ ile bazi paketler sorun cikarabilir).
+
+# --- Telegram botu ---
+python-telegram-bot[ext]>=21.0
+python-dotenv>=1.0
+
+# --- Gemini beyin (function calling + coklu anahtar failover + gorsel grounding) ---
+google-genai>=1.0.0
+
+# --- Ekran goruntusu (vision_click + take_screenshot) ---
+mss>=9.0
+psutil>=5.9
+
+# --- JARVIS v2: telefon aramasi + WebSocket ---
+websockets>=12.0
+
+# --- Belge + YouTube RSS + web arama (API key gerektirmez) ---
+python-docx>=1.1
+requests>=2.31
+feedparser>=6.0
+ddgs>=9.0
+# web_fetch: arka plan HTML -> Markdown okuyucu
+beautifulsoup4>=4.12
+# pdf_birlestir: birden fazla PDF'i tek dosyada birlestirir
+pypdf>=4.0
+
+# --- Dashboard ---
+fastapi>=0.110
+uvicorn[standard]>=0.29
+
+# --- Masaustu uygulamasi + kisayol tarama + medya/ses ---
+pywebview>=5.0
+pywin32>=306
+rapidfuzz>=3.0
+pycaw>=20240210
+comtypes>=1.2
+pyautogui>=0.9
+
+# --- OCR + tarayici/WhatsApp otomasyonu (yonetici izni gerekmez) ---
+Pillow>=10.0
+pytesseract>=0.3.10
+pyperclip>=1.8
+# Agir ama en dogru OCR alternatifi (opsiyonel, torch indirir):
+# easyocr>=1.7
+
+# --- JARVIS v5: tarayici, UI Automation, belge zekasi, video ozeti ---
+# Playwright: DOM tabanli gercek tarayici kontrolu (Chrome kanali kullanir).
+playwright>=1.40
+# Native uygulama kontrolu (UI Automation).
+pywinauto>=0.6.8
+# Excel (.xlsx) ve PowerPoint (.pptx) metin cikarma/indeksleme.
+openpyxl>=3.1
+python-pptx>=0.6.23
+# YouTube altyazi/transkript cekme (API anahtari gerektirmez).
+youtube-transcript-api>=0.6.2
+
+# --- JARVIS v5.3: yerel Piper TTS (tr_TR-fahrettin-medium) ---
+# piper-tts: yerel noral TTS (CPU, 0 GPU); model ilk calistirmada indirilir (~60 MB).
+piper-tts>=1.2.0
+# MP3 kodlama + sayisal islemler
+lameenc>=1.7
+numpy>=1.24
