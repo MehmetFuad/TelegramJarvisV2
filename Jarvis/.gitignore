@@ -1,0 +1,31 @@
+# --- Gizli ayarlar (ASLA commit etme) ---
+.env
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# --- Calisma zamaninda olusan kisisel/makineye ozel veriler ---
+# data/ icinde: loglar, sqlite db, ekran goruntuleri, uretilen belgeler,
+# ogrenilen uygulamalar, kisayol onbellegi, OCR dil dosyalari.
+# Yeni kullanici temiz baslasin diye tamami yok sayilir; uygulama bu klasoru
+# ilk calismada kendisi olusturur.
+data/
+*.log
+output/
+
+# --- Uretilen belgeler ---
+*.docx
+*.pdf
+*.xlsx
+*.pptx
+
+# --- Isletim sistemi / editor ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+.idea/
+.vscode/
